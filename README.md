@@ -181,7 +181,7 @@ Detalhes:
   `packaging/icon.py` e cria `.app`, `.zip` e `.dmg` (`hdiutil`).
 
 O workflow `.github/workflows/release.yml` executa os três scripts em
-runners nativos (`ubuntu-24.04`, `windows-latest`, `macos-15`) — em
+runners nativos (`ubuntu-24.04`, `windows-latest`, `macos-latest`) — em
 `workflow_dispatch` ou tags `v*` — e publica os artefatos em um GitHub Release
 quando a execução vem de uma tag.
 
