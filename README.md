@@ -174,8 +174,9 @@ Detalhes:
   e o `mpv-2.dll` do release oficial `mpv-winbuild-cmake` (variante x86_64
   padrão, sem v3), monta o diretório portátil e compacta em zip.
 - **macOS**: rode no macOS (x86_64 ou Apple Silicon) com Xcode CLT,
-  Homebrew e `python3`. O script instala `ffmpeg`, `deno` e `mpv` via
-  Homebrew se faltarem, baixa `yt-dlp_macos`, reescreve os nomes de
+  Homebrew, `python3` e `unzip`. O script instala `deno` e `mpv` via
+  Homebrew se faltarem, baixa um `ffmpeg` estático por arquitetura e
+  `yt-dlp_macos`, reescreve os nomes de
   instalação das dylibs para `@loader_path` com `install_name_tool`, aplica
   assinatura ad-hoc (`codesign -s -`), gera o ícone `.icns` a partir de
   `packaging/icon.py` e cria `.app`, `.zip` e `.dmg` (`hdiutil`).

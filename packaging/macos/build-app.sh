@@ -2,8 +2,10 @@
 # Monta o "YouTube Local.app" e o .dmg no macOS (x86_64 ou arm64, build nativo).
 #
 # Requisitos: macOS 11+, Xcode Command Line Tools (cargo, otool,
-# install_name_tool, codesign, iconutil, hdiutil, ditto), python3 e Homebrew
-# com os pacotes ffmpeg, deno e mpv (instalados automaticamente se faltarem).
+# install_name_tool, codesign, iconutil, hdiutil, ditto), python3, unzip e
+# Homebrew com os pacotes deno e mpv (instalados automaticamente se faltarem).
+# O ffmpeg é baixado como binário estático porque a fórmula do Homebrew pode
+# compilar todas as dependências do zero em runners Intel.
 # O yt-dlp é baixado como binário standalone (yt-dlp_macos).
 #
 # Layout gerado:
@@ -57,19 +59,49 @@ fetch() {
 # ---------------------------------------------------------------------------
 command -v brew >/dev/null 2>&1 || die "Homebrew é necessário (https://brew.sh)"
 command -v python3 >/dev/null 2>&1 || die "python3 é necessário para gerar o ícone"
-for formula in ffmpeg deno mpv; do
+command -v unzip >/dev/null 2>&1 || die "unzip é necessário para extrair o ffmpeg"
+for formula in deno mpv; do
     if ! brew list --versions "$formula" >/dev/null 2>&1; then
         echo "== instalando $formula via Homebrew"
         brew install "$formula"
     fi
 done
 BREW_PREFIX="$(brew --prefix)"
-FFMPEG="$BREW_PREFIX/opt/ffmpeg/bin/ffmpeg"
 DENO="$BREW_PREFIX/opt/deno/bin/deno"
 LIBMPV="$BREW_PREFIX/opt/mpv/lib/libmpv.2.dylib"
-[ -x "$FFMPEG" ] || die "ffmpeg não encontrado em $FFMPEG"
 [ -x "$DENO" ] || die "deno não encontrado em $DENO"
 [ -e "$LIBMPV" ] || die "libmpv.2.dylib não encontrada em $LIBMPV"
+
+# Baixa um build estático por arquitetura, sem depender da fórmula ffmpeg do
+# Homebrew (que não tem bottle para alguns runners Intel e pode levar mais de
+# uma hora compilando x265 e outras dependências).
+FFMPEG="$CACHE/ffmpeg"
+if [ ! -x "$FFMPEG" ]; then
+    case "$ARCH" in
+        x86_64)
+            FFMPEG_ARCHIVE="$CACHE/ffmpeg-macos-x86_64-9.1.zip"
+            FFMPEG_URL="https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip"
+            ;;
+        arm64)
+            FFMPEG_ARCHIVE="$CACHE/ffmpeg-macos-arm64-release.zip"
+            FFMPEG_URL="https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip"
+            ;;
+        *)
+            die "arquitetura macOS não suportada para o ffmpeg: $ARCH"
+            ;;
+    esac
+    fetch "$FFMPEG_URL" "$FFMPEG_ARCHIVE"
+    unzip -tq "$FFMPEG_ARCHIVE" >/dev/null ||
+        die "o download do ffmpeg não produziu um zip válido"
+    FFMPEG_EXTRACT="$CACHE/ffmpeg-extract"
+    rm -rf "$FFMPEG_EXTRACT"
+    mkdir -p "$FFMPEG_EXTRACT"
+    unzip -q "$FFMPEG_ARCHIVE" -d "$FFMPEG_EXTRACT"
+    FOUND="$(find "$FFMPEG_EXTRACT" -type f -name ffmpeg | head -1)"
+    [ -n "$FOUND" ] || die "não foi possível extrair o ffmpeg estático"
+    install -m 755 "$FOUND" "$FFMPEG"
+fi
+[ -x "$FFMPEG" ] || die "ffmpeg não encontrado/executável: $FFMPEG"
 
 YTDLP="$CACHE/yt-dlp_macos"
 fetch "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos" "$YTDLP"
