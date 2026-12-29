@@ -162,9 +162,10 @@ Detalhes:
 
 - **Linux**: compile em uma máquina com `libmpv.so.2` (o script usa
   `ldconfig -p` ou `YOUTUBE_LOCAL_LIBMPV`), `ldconfig`/`ldd`, `python3`, `tar`,
-  `xz` e `unzip`. Baixa `yt-dlp_linux`, `ffmpeg` estático (johnvansickle),
+  `xz` e `unzip`. Baixa `yt-dlp_linux`, `ffmpeg` estático (BtbN/FFmpeg-Builds),
   `deno` e `appimagetool` (cache em `packaging/.cache/`; os binários podem ser
-  trocados via `YTDLP_BIN`, `FFMPEG_BIN`, `DENO_BIN`). As bibliotecas
+  trocados via `YTDLP_BIN`, `FFMPEG_BIN`, `DENO_BIN`). O arquivo do FFmpeg é
+  validado como `tar.xz` antes da extração. As bibliotecas
   não-sistêmicas da `libmpv.so.2` são copiadas por `packaging/linux/bundle-libs.sh`
   (glibc, drivers gráficos, servidores de áudio e stack desktop ficam por conta
   do sistema hospedeiro).

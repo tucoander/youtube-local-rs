@@ -66,12 +66,20 @@ if [ -n "${FFMPEG_BIN:-}" ]; then
 else
     FFMPEG="$CACHE/ffmpeg"
     if [ ! -x "$FFMPEG" ]; then
-        TARBALL="$CACHE/ffmpeg-static-amd64.tar.xz"
-        fetch "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz" "$TARBALL"
+        TARBALL="$CACHE/ffmpeg-static-linux64-gpl.tar.xz"
+        # BtbN publishes a stable rolling URL for a static x86_64 build. Some
+        # mirrors return an HTML error page with HTTP 200, so validate the
+        # archive before extracting it.
+        if [ -s "$TARBALL" ] && ! tar -tJf "$TARBALL" >/dev/null 2>&1; then
+            rm -f "$TARBALL"
+        fi
+        fetch "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz" "$TARBALL"
+        tar -tJf "$TARBALL" >/dev/null 2>&1 ||
+            die "o download do ffmpeg não produziu um arquivo tar.xz válido"
         EXTRACT="$CACHE/ffmpeg-extract"
         rm -rf "$EXTRACT"
         mkdir -p "$EXTRACT"
-        tar -xJf "$TARBALL" -C "$EXTRACT" --wildcards '*/ffmpeg'
+        tar -xJf "$TARBALL" -C "$EXTRACT" --wildcards '*/bin/ffmpeg'
         FOUND="$(find "$EXTRACT" -type f -name ffmpeg | head -1)"
         [ -n "$FOUND" ] || die "não foi possível extrair o ffmpeg estático"
         install -m 755 "$FOUND" "$FFMPEG"
