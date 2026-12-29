@@ -1,0 +1,13 @@
+/target
+/packaging/AppDir
+/packaging/out
+/packaging/.cache
+*.AppImage
+
+# Ferramentas e contexto locais (não fazem parte do produto)
+.claude/
+.claude-mem/
+.gitnexus/
+AGENTS.md
+CLAUDE.md
+opencode.json

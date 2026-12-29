@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=YouTube Local
+Comment=Baixe, organize e assista vídeos do YouTube offline
+Exec=youtube-local
+Icon=youtube-local
+Terminal=false
+Categories=AudioVideo;Video;Network;
+StartupWMClass=youtube-local
