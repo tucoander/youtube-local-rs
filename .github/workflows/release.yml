@@ -1,9 +1,9 @@
 name: release
 
-# Gera os pacotes standalone das três plataformas:
+# Gera os pacotes standalone das plataformas suportadas no release:
 #   - Linux x86_64: AppImage com yt-dlp, ffmpeg, deno e libmpv embutidos
 #   - Windows x64:  zip portátil (youtube-local.exe + runtime\bin + portable.txt)
-#   - macOS:        YouTube Local.app + .dmg (x86_64 ou arm64 conforme o runner)
+# O empacotamento macOS está temporariamente fora do fluxo de release.
 # Em tags v* os artefatos também são publicados em um GitHub Release.
 
 on:
@@ -49,24 +49,9 @@ jobs:
           path: packaging/out/*.zip
           if-no-files-found: error
 
-  macos:
-    runs-on: macos-15-intel
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Gerar .app e .dmg
-        run: ./packaging/macos/build-app.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: youtube-local-macos
-          path: |
-            packaging/out/*.zip
-            packaging/out/*.dmg
-          if-no-files-found: error
-
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux-x86_64, windows-x64, macos]
+    needs: [linux-x86_64, windows-x64]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
